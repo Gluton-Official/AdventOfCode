@@ -280,6 +280,15 @@ mod test {
     use super::*;
 
     #[test]
+    fn time_edge_gen() {
+        let day = Day08::new();
+        let runner = AOCPuzzleRunner::new(day);
+        let junction_boxes = Day08::parse(runner.input.lines());
+        let (_, duration) = runner.timed(|| Day08::build_connections(&junction_boxes));
+        println!("{duration:?}");
+    }
+
+    #[test]
     fn test_part1() {
         let day = Day08::with_connection_limit(10);
         let mut runner = AOCPuzzleRunner::new(day);

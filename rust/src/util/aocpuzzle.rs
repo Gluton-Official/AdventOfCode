@@ -1,7 +1,7 @@
-use std::fs;
+use std::{fmt, fs};
 use std::path::Path;
 use std::str::Lines;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 use colored::Colorize;
 use crate::util::input::download_input;
 
@@ -31,7 +31,7 @@ pub trait AOCPuzzle<const DAY: usize, const YEAR: usize> {
 
 pub struct AOCPuzzleRunner<P: AOCPuzzle<DAY, YEAR>, const DAY: usize, const YEAR: usize> {
     pub puzzle: P,
-    input: String
+    pub input: String
 }
 
 impl<P: AOCPuzzle<DAY, YEAR>, const DAY: usize, const YEAR: usize> AOCPuzzleRunner<P, DAY, YEAR> {
@@ -95,7 +95,7 @@ impl<P: AOCPuzzle<DAY, YEAR>, const DAY: usize, const YEAR: usize> AOCPuzzleRunn
         passed
     }
 
-    fn render_timed(&self, action: impl Fn() -> usize) -> usize {
+    pub fn render_timed<T: fmt::Display>(&self, action: impl Fn() -> T) -> T {
         let start = Instant::now();
         let result = action();
         let duration = start.elapsed();
@@ -105,11 +105,18 @@ impl<P: AOCPuzzle<DAY, YEAR>, const DAY: usize, const YEAR: usize> AOCPuzzleRunn
         result
     }
 
-    fn horizontal_rule(&self, rule_char: char) -> String {
+    pub fn timed<T>(&self, action: impl Fn() -> T) -> (T, Duration) {
+        let start = Instant::now();
+        let result = action();
+        let duration = start.elapsed();
+        (result, duration)
+    }
+
+    pub fn horizontal_rule(&self, rule_char: char) -> String {
         rule_char.to_string().repeat(WIDTH)
     }
 
-    fn labeled_horizontal_rule(&self, rule_char: char, label: &str) -> String {
+    pub fn labeled_horizontal_rule(&self, rule_char: char, label: &str) -> String {
         let rule = self.horizontal_rule(rule_char);
         format!("{}{}{}", &rule[0..(WIDTH - label.len()) / 2], label, &rule[(WIDTH + label.len()) / 2..WIDTH])
     }
