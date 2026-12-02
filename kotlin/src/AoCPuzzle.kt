@@ -1,3 +1,4 @@
+import com.github.ajalt.mordant.rendering.AnsiLevel
 import com.github.ajalt.mordant.rendering.TextAlign
 import com.github.ajalt.mordant.rendering.TextColors.brightGreen
 import com.github.ajalt.mordant.rendering.TextColors.brightRed
@@ -22,7 +23,7 @@ import kotlin.io.path.readLines
 import kotlin.time.measureTimedValue
 
 abstract class AoCPuzzle {
-    private val terminal = Terminal()
+    private val terminal = Terminal(ansiLevel = AnsiLevel.TRUECOLOR)
 
     private val name = this::class.simpleName!!
     private val day = name.substringAfter("Day").toInt()
@@ -55,13 +56,13 @@ abstract class AoCPuzzle {
     }
 
     private fun <T> render(name: String, action: (Input) -> T): T = terminal.run {
-        println(HorizontalRule(cyan(name), ruleCharacter = "═", ruleStyle = TextStyle(cyan)))
+        println(HorizontalRule(cyan(name), ruleCharacter = "=", ruleStyle = TextStyle(cyan)))
         renderTimed(bold.style) { action(input) }
     }
 
     private fun <T> Test.render(name: String, action: (Input) -> T): Boolean =
         with(terminal) {
-            println(HorizontalRule(yellow(name), ruleStyle = TextStyle(yellow)))
+            println(HorizontalRule(yellow(name), ruleCharacter = "=", ruleStyle = TextStyle(yellow)))
             val result = action(inputLines)
             val passed = result == expected
             if (passed) {

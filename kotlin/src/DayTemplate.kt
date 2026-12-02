@@ -21,14 +21,21 @@ object Day00 : AoCPuzzle() {
         return 0
     }
 
-    @JvmStatic
-    fun main(args: Array<String>) {
-        if (testPart1()) {
-            runPart1()
+    object TestPart1 {
+        @JvmStatic
+        fun main(args: Array<String>) {
+            if (testPart1()) {
+                runPart1()
+            }
         }
+    }
 
-        if (testPart2()) {
-            runPart2()
+    object TestPart2 {
+        @JvmStatic
+        fun main(args: Array<String>) {
+            if (testPart2()) {
+                runPart2()
+            }
         }
     }
 }
