@@ -23,6 +23,8 @@ typealias Input = List<String>
 
 private val dotenv = dotenv()
 
+fun Input.asInts(): List<Int> = map(String::toInt)
+
 fun downloadInput(
     day: Int? = null,
     year: Int? = null,

@@ -2,10 +2,15 @@ package aoc2026
 
 import AoCPuzzle
 import util.Input
+import util.asInts
+import util.counts
+import util.product
+import util.sortedByValues
+import util.takeLast
 
 object Day01 : AoCPuzzle() {
     override val part1Tests = listOf(
-		Test(186276, """
+		Test(186276L, """
             57
             57
             55
@@ -30,18 +35,17 @@ object Day01 : AoCPuzzle() {
         """.trimIndent()),
 	)
 
-    override fun part1(input: Input): Int {
-        return input
-            .map { it.toInt() }
-            .groupBy { it }
-            .map { it.key to it.value.size }
-            .sortedBy { it.second }
+    override fun part1(input: Input): Long {
+        return input.asInts()
+            .counts()
+            .sortedByValues()
+            .keys
             .takeLast(3)
-            .fold(1) { acc, it -> acc * it.first }
+            .product()
     }
 
     override val part2Tests = listOf(
-		Test(193050, """
+		Test(193050L, """
             57
             57
             55
@@ -66,14 +70,13 @@ object Day01 : AoCPuzzle() {
         """.trimIndent()),
 	)
 
-    override fun part2(input: Input): Int {
-        return input
-            .map { it.toInt() }
-            .groupBy { it }
-            .map { it.key to it.value.size }
-            .sortedBy { it.second }
+    override fun part2(input: Input): Long {
+        return input.asInts()
+            .counts()
+            .sortedByValues()
+            .keys
             .take(3)
-            .fold(1) { acc, it -> acc * it.first }
+            .product()
     }
 
     object TestPart1 {
