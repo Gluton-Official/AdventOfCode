@@ -8,11 +8,14 @@ val <T> List2D<T>.height: Int get() = size
 
 operator fun <T> List2D<T>.get(row: Int, column: Int): T = this[row][column]
 operator fun <T> List2D<T>.get(position: Position): T = get(position.row, position.column)
+operator fun <T> List2D<T>.get(vector: Vector2<Int>): T = get(vector.y, vector.x)
 fun <T> List2D<T>.getOrNull(row: Int, column: Int): T? = getOrNull(row)?.getOrNull(column)
 fun <T> List2D<T>.getOrNull(position: Position): T? = getOrNull(position.row, position.column)
+fun <T> List2D<T>.getOrNull(vector: Vector2<Int>): T? = getOrNull(vector.y, vector.x)
 
 operator fun <T> List<MutableList<T>>.set(row: Int, column: Int, value: T) { this[row][column] = value }
 operator fun <T> List<MutableList<T>>.set(position: Position, value: T) { this[position.row, position.column] = value }
+operator fun <T> List<MutableList<T>>.set(vector: Vector2<Int>, value: T) { this[vector.y][vector.x] = value }
 fun <T> List<MutableList<T>>.trySet(row: Int, column: Int, value: T): Boolean =
     getOrNull(row, column)?.also { this[row, column] = value } != null
 fun <T> List<MutableList<T>>.trySet(position: Position, value: T): Boolean =
@@ -121,6 +124,12 @@ fun <T> Iterable<T>.zipTo2D(): List2D<Pair<T, T>> =
 fun <T, R> Iterable<T>.zipTo2D(transform: Pair<T, T>.() -> R): List2D<R> =
     map { rowElement -> map { transform(it to rowElement) } }
 
+fun Iterable2D<Char>.toString2D(): String = buildString {
+    this@toString2D.forEachIndexed { index, row ->
+        if (index != 0) append("\n")
+        append(String(row.toList().toCharArray()))
+    }
+}
 fun <T> Iterable2D<T>.prettyToString2D(): String = buildString {
     append('[')
     this@prettyToString2D.forEachIndexed { index, row ->

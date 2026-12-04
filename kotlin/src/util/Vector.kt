@@ -1,5 +1,6 @@
 package util
 
+import kotlin.math.pow
 import kotlin.math.sqrt
 
 data class Vector2<T : Number>(val x: T, val y: T) {
@@ -42,3 +43,6 @@ fun Vector2<Long>.mod(other: Vector2<Long>): Vector2<Long> = Vector2(x.mod(other
 operator fun Vector2<Int>.compareTo(other: Vector2<Int>): Int = magnitude.compareTo(other.magnitude)
 @JvmName("compareVector2Longs")
 operator fun Vector2<Long>.compareTo(other: Vector2<Long>): Int = magnitude.compareTo(other.magnitude)
+
+fun <T : Number> Vector2<T>.distanceTo(other: Vector2<T>): Double =
+    sqrt((x.toDouble() - other.x.toDouble()).pow(2) + (y.toDouble() - other.y.toDouble()).pow(2))
