@@ -51,11 +51,7 @@ object Day04 : AoCPuzzle() {
             if (distinctColors.isEmpty()) return 1
             var instructions = distinctColors.size
             while (instructions <= barcode.length) {
-                val chunks = barcode.chunkedSequence(instructions) {
-                    if (it.length == instructions) it else {
-                        it.padEnd(instructions, BarcodeColor.Unknown.char)
-                    }
-                }
+                val chunks = barcode.chunkedSequence(instructions)
                 var pattern: List<Char>? = null
                 chunks@ for (chunk in chunks) {
                     if (pattern == null) {
