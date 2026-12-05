@@ -99,6 +99,45 @@ fun <T : List<R>, R, C> T.consumeIndexedTo(destination: C, action: C.(Int, T, R)
     return destination
 }
 
+fun <T> Iterable<T>.collectionSizeOrDefault(default: Int): Int = if (this is Collection<*>) size else default
+
+fun <T> Iterable<T>.zipOrDefault(other: Iterable<T>, default: T): List<Pair<T, T>> =
+    zipOrDefault(other, default) { t1, t2 -> t1 to t2 }
+
+/** If the iterables are different lengths, the remaining elements are zipped with a default value */
+inline fun <T, R> Iterable<T>.zipOrDefault(other: Iterable<T>, default: T, transform: (a: T, b: T) -> R): List<R> {
+    val first = iterator()
+    val second = other.iterator()
+    val list = ArrayList<R>(maxOf(collectionSizeOrDefault(10), other.collectionSizeOrDefault(10)))
+    while (first.hasNext() && second.hasNext()) {
+        list.add(transform(first.next(), second.next()))
+    }
+    while (first.hasNext()) {
+        list.add(transform(first.next(), default))
+    }
+    while (second.hasNext()) {
+        list.add(transform(default, second.next()))
+    }
+    return list
+}
+
+/** If the iterables are different lengths, the remaining elements are taken from the longer iterable. */
+inline fun <T> Iterable<T>.zipOrTake(other: Iterable<T>, transform: (a: T, b: T) -> T): List<T> {
+    val first = iterator()
+    val second = other.iterator()
+    val list = ArrayList<T>(maxOf(collectionSizeOrDefault(10), other.collectionSizeOrDefault(10)))
+    while (first.hasNext() && second.hasNext()) {
+        list.add(transform(first.next(), second.next()))
+    }
+    while (first.hasNext()) {
+        list.add(first.next())
+    }
+    while (second.hasNext()) {
+        list.add(second.next())
+    }
+    return list
+}
+
 fun <R> CharSequence.zipWith(other: R): List<Pair<Char, R>> = map { it to other }
 fun <T, R> Iterable<T>.zipWith(other: R): List<Pair<T, R>> = map { it to other }
 
@@ -109,6 +148,24 @@ fun <T, R, C : MutableCollection<Pair<T, R>>> Iterable<T>.zipWithTo(destination:
 
 fun <T, R, V> Iterable<T>.zipWithIndexed(other: R, transform: (Int, Pair<T, R>) -> V): List<V> =
     mapIndexed { index, it -> transform(index, it to other) }
+
+fun <T> List<T>.chunkedSequence(size: Int): Sequence<List<T>> {
+    return chunkedSequence(size) { it }
+}
+fun <T, R> List<T>.chunkedSequence(size: Int, transform: (List<T>) -> R): Sequence<R> {
+    return windowedSequence(size, size, partialWindows = true, transform)
+}
+fun <T> List<T>.windowedSequence(size: Int, step: Int = 1, partialWindows: Boolean = false): Sequence<List<T>> =
+    windowedSequence(size, step, partialWindows) { it }
+fun <T, R> List<T>.windowedSequence(windowSize: Int, step: Int = 1, partialWindows: Boolean = false, transform: (List<T>) -> R): Sequence<R> {
+    require(windowSize > 0 && step > 0)
+    val windows = (if (partialWindows) indices else 0 until size - windowSize + 1) step step
+    return windows.asSequence().map { index ->
+        val end = index + windowSize
+        val coercedEnd = if (end !in 0..size) size else end
+        transform(subList(index, coercedEnd))
+    }
+}
 
 // TODO: try to do automatic splitting
 fun <T, R> Iterable<T>.mapParallel(transform: (T) -> R): List<R> =

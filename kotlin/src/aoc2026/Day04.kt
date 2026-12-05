@@ -2,7 +2,9 @@ package aoc2026
 
 import AoCPuzzle
 import util.Input
+import util.chunkedSequence
 import util.filterNotEquals
+import kotlin.collections.joinToString
 
 object Day04 : AoCPuzzle() {
     override val part1Tests = listOf(
@@ -47,28 +49,24 @@ object Day04 : AoCPuzzle() {
 
     private class BarcodePrinter {
         fun costOf(barcode: String): Int {
-            val distinctColors = barcode.map { BarcodeColor(it) }.distinct().filterNotEquals(BarcodeColor.Unknown)
+            val barcode = barcode.map { BarcodeColor(it) }
+            val distinctColors = barcode.distinct().filterNotEquals(BarcodeColor.Unknown)
             if (distinctColors.isEmpty()) return 1
             var instructions = distinctColors.size
-            while (instructions <= barcode.length) {
-                val chunks = barcode.chunkedSequence(instructions)
-                var pattern: List<Char>? = null
-                chunks@ for (chunk in chunks) {
-                    if (pattern == null) {
-                        pattern = chunk.toList()
-                    } else {
-                        pattern = pattern.zip(chunk.toList()).map { [a, b] ->
-                            when {
-                                a == BarcodeColor.Unknown.char -> b
-                                b == BarcodeColor.Unknown.char -> a
-                                a != b -> {
-                                    pattern = null
-                                    break@chunks
-                                }
-                                else -> a
+            while (instructions <= barcode.size) {
+                var pattern: List<BarcodeColor>? = null
+                chunks@ for (chunk in barcode.chunkedSequence(instructions)) {
+                    pattern = pattern?.zip(chunk.toList()) { a, b ->
+                        when {
+                            a == BarcodeColor.Unknown -> b
+                            b == BarcodeColor.Unknown -> a
+                            a != b -> {
+                                pattern = null
+                                break@chunks
                             }
+                            else -> a
                         }
-                    }
+                    } ?: chunk.toList()
                 }
                 if (pattern != null) {
                     println("pattern: ${pattern.joinToString("")} (length: $instructions)")
