@@ -18,14 +18,14 @@ object Day04 : AoCPuzzle() {
         """.trimIndent()),
 	)
 
-    private enum class BarcodeColor(val char: Char) {
-        Red('r'),
-        Orange('o'),
-        Yellow('y'),
-        Green('g'),
-        Blue('b'),
-        Violet('v'),
-        Unknown('?');
+    private enum class BarcodeColor {
+        Red,
+        Orange,
+        Yellow,
+        Green,
+        Blue,
+        Violet,
+        Unknown;
 
         companion {
             operator fun invoke(char: Char): BarcodeColor {
