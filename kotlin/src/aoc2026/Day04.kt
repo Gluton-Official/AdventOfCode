@@ -28,10 +28,6 @@ object Day04 : AoCPuzzle() {
         Unknown('?');
 
         companion {
-            val comparator = Comparator<Char> { a, b ->
-                if (a == Unknown.char || b == Unknown.char) 0 else a.compareTo(b)
-            }
-
             operator fun invoke(char: Char): BarcodeColor {
                 return when (char) {
                     'r' -> Red
