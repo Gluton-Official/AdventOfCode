@@ -1,6 +1,12 @@
-kotlin/.gradle
-.idea
-kotlin/build
 resources/**
 .env
+
+# kotlin
+.gradle/
+.idea/
+.kotlin/
+kotlin/build
+build/
+
+# rust
 rust/target
