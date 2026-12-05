@@ -37,6 +37,10 @@ fun <C : Iterable<T>, T> C.findIndexed(predicate: (Int, T) -> Boolean): T? {
     return find { predicate(index++, it) }
 }
 
+fun <T> Iterable<T>.filterNotEquals(vararg values: T): List<T> {
+    return filterNot { it in values }
+}
+
 fun <T> List<T>.cyclicIterator(): Iterator<T> = asCyclicSequence().iterator()
 fun <T> List<T>.asCyclicSequence(): Sequence<T> {
     var index = 0
