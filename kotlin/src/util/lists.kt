@@ -5,6 +5,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
+import kotlin.collections.forEach
 import kotlin.collections.indexOfFirst
 import kotlin.collections.indexOfLast
 
@@ -189,6 +190,21 @@ fun <T, R> Iterable<T>.uniquePairsIndexed(transform: Pair<T, T>.(Position) -> R)
             }.also { removeFirst() }
         }
     }
+
+fun <T> List<T>.permutations(size: Int): List<List<T>> {
+    if (size < 0) error("Size cannot be negative: $size")
+    when (size) {
+        0 -> return emptyList()
+        1 -> return map(::listOf)
+    }
+    val permutations = mutableListOf<List<T>>()
+    for (current in this) {
+        for (tail in permutations(size - 1)) {
+            permutations.add(listOf(current) + tail)
+        }
+    }
+    return permutations
+}
 
 fun Iterable<String>.prettyToString(): String = buildString {
     append('[')
