@@ -60,5 +60,10 @@ data class Position(val row: Int, val column: Int) {
         West -> copy(column = column - scale)
     }
 
+    /** von Neumann neighborhood */
+    fun orthogonalNeighbors(): List<Position> = Direction.entries.map(::offset)
+
     operator fun plus(direction: Direction): Position = offset(direction)
+
+    fun asVector(): Vector2<Int> = Vector2(column, row)
 }

@@ -34,14 +34,20 @@ abstract class AoCPuzzle {
         inputPath.readLines()
     }
 
-    protected open val part1Tests = listOf(Test())
-    protected open val part2Tests = listOf(Test())
+    protected open val part1Tests: List<Test> = emptyList()
+    protected open val part2Tests: List<Test> = emptyList()
 
-    protected open fun part1(input: Input): Number = 0
-    protected open fun part2(input: Input): Number = 0
+    protected open fun part1(input: Input): Any = Unit
+    protected open fun part2(input: Input): Any = Unit
+
+    protected open fun part1(input: Input, vararg args: Any): Any = Unit
+    protected open fun part2(input: Input, vararg args: Any): Any = Unit
 
     protected fun testPart1() = part1Tests.testAll("Part 1 Test", ::part1)
-    protected fun testPart2() = part2Tests.testAll("Part 2 Test", ::part2)
+    protected fun testPart2() = part1Tests.testAll("Part 2 Test", ::part2)
+
+    protected fun testPart1(vararg args: Any) = part1Tests.testAll("Part 1 Test") { part1(it, *args) }
+    protected fun testPart2(vararg args: Any) = part2Tests.testAll("Part 2 Test") { part2(it, *args) }
 
     private fun <T> List<Test>.testAll(name: String, action: (Input) -> T): Boolean =
         singleOrNull()?.render(name, action) ?: mapIndexed { index, test ->
@@ -51,7 +57,10 @@ abstract class AoCPuzzle {
     protected fun runPart1() = render("Part 1", ::part1)
     protected fun runPart2() = render("Part 2", ::part2)
 
-    class Test(val expected: Number = 0, val input: String = "") {
+    protected fun runPart1(vararg args: Any) = render("Part 1") { part1(it, *args) }
+    protected fun runPart2(vararg args: Any) = render("Part 2") { part2(it, *args) }
+
+    class Test(val expected: Any, val input: String = "") {
         val inputLines = input.lines()
     }
 

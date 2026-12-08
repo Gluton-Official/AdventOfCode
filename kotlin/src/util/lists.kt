@@ -16,6 +16,8 @@ fun <T> MutableList<T>.update(index: Int, action: (T) -> T) {
 fun <T> Iterable<T>.counts(): Map<T, Int> = groupBy { it }.mapValues { it.value.size }
 fun Iterable<Int>.product(): Long = fold(1) { acc, it -> acc * it }
 
+fun <C : Collection<T>, T> C.notEmptyOrNull(): C? = ifEmpty { null }
+
 fun <T> Collection<T>.takeLast(n: Int): List<T> = reversed().take(n)
 
 fun <C : Iterable<T>, T> C.indexOfFirstNull(): Int = indexOfFirst { it == null }

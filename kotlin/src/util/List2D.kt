@@ -69,10 +69,21 @@ fun <T> Iterable2D<T>.onEach2D(action: (T) -> Unit) =
     onEach { row -> row.forEach(action) }
 
 fun <T> Iterable2D<T>.find2D(action: (T) -> Boolean): T? = firstNotNullOfOrNull { row -> row.find(action) }
-fun <T> Iterable2D<T>.find2DIndexed(action: Position.(T) -> Boolean): T? =
+fun <T> Iterable2D<T>.find2DIndexed(action: (Position, T) -> Boolean): T? =
     firstNotNullOfOrNullIndexed { rowIndex, row ->
-        row.findIndexed { columnIndex, it -> Position(rowIndex, columnIndex).action(it) }
+        row.findIndexed { columnIndex, it -> action(Position(rowIndex, columnIndex), it) }
     }
+
+fun <T> Iterable2D<T>.positionOf(value: T): Position? {
+    var position: Position? = null
+    find2DIndexed { currentPosition, currentValue ->
+        if (currentValue == value) {
+            position = currentPosition
+            true
+        } else false
+    }
+    return position
+}
 
 fun <T, R : Any> Iterable2D<T>.firstNotNullOf2D(action: (T) -> R?): R = firstNotNullOf { row -> row.firstNotNullOfOrNull(action) }
 fun <T, R : Any> Iterable2D<T>.firstNotNullOf2DIndexed(action: Position.(T) -> R?): R =
@@ -104,6 +115,18 @@ fun <T> Iterable2D<T>.count2DIndexed(predicate: Position.(T) -> Boolean): Int =
         if (predicate(element)) accumulator + 1 else accumulator
     }
 
+fun <T : Comparable<T>> Iterable2D<T>.max2D(): T? = fold2DIndexed(null) { acc, element ->
+    if (acc == null || element > acc) element else acc
+}
+fun <T, R : Comparable<R>> Iterable2D<T>.maxBy2D(selector: (T) -> R): T? = fold2DIndexed<T, Pair<T, R>?>(null) { currentMax, element ->
+    val selectedElement = element to selector(element)
+    if (currentMax == null || selectedElement.second > currentMax.second) selectedElement else currentMax
+}?.first
+fun <T, R : Comparable<R>> Iterable2D<T>.maxOf2D(selector: (T) -> R): R? = fold2DIndexed(null) { currentMaxValue, element ->
+    val value = selector(element)
+    if (currentMaxValue == null || value > currentMaxValue) value else currentMaxValue
+}
+
 fun <T, R> Iterable2D<T>.map2D(transform: (T) -> R): List2D<R> = map { row -> row.map(transform) }
 fun <R> Iterable<CharSequence>.mapStrings2D(transform: (Char) -> R): List2D<R> = map { row -> row.map(transform) }
 fun <T, R> Iterable2D<T>.map2DIndexed(transform: Position.(T) -> R): List2D<R> = mapIndexed { rowIndex, row ->
@@ -130,13 +153,56 @@ fun Iterable2D<Char>.toString2D(): String = buildString {
         append(String(row.toList().toCharArray()))
     }
 }
-fun <T> Iterable2D<T>.prettyToString2D(): String = buildString {
+fun <T> Iterable2D<T>.prettyToString2D(transform: ((Position, T) -> String)? = null): String = buildString {
     append('[')
-    this@prettyToString2D.forEachIndexed { index, row ->
-        if (index != 0) append(",\n ")
-        append(row)
+    this@prettyToString2D.forEachIndexed { rowIndex, row ->
+        if (rowIndex != 0) append(",\n ")
+        if (transform != null) {
+            row.forEachIndexed { columnIndex, element ->
+                append(transform(Position(rowIndex, columnIndex), element))
+                append(" ")
+            }
+        } else {
+            append(row)
+        }
     }
     append(']')
+}
+fun <T> List2D<T>.toGridString(
+    elementWidth: Int? = null,
+    rowSeparator: Char? = null,
+    columnSeparator: String = " ",
+    transform: ((Position, T) -> String)? = null
+) = buildString {
+    val maxElementWidth = elementWidth ?: this@toGridString.maxOf2D {
+        it.toString().length
+    } ?: error("Unable to compute max element width")
+    val columnSeparatorPaddingForRowSeparators = " ".repeat(columnSeparator.length)
+    val rowSeparatorString = if (rowSeparator != null) {
+        buildString {
+            indices.forEach { columnIndex ->
+                if (columnIndex != 0) append(columnSeparatorPaddingForRowSeparators)
+                append(rowSeparator.toString().padEnd(maxElementWidth))
+            }
+        }
+    } else null
+    this@toGridString.forEachIndexed { rowIndex, row ->
+        if (rowIndex != 0) {
+            appendLine()
+            if (rowSeparatorString != null) {
+                append(rowSeparatorString)
+            }
+        }
+        row.forEachIndexed { columnIndex, value ->
+            if (columnIndex != 0) append(columnSeparator)
+            val stringValue = if (transform != null) {
+                transform(Position(rowIndex, columnIndex), value)
+            } else {
+                value.toString()
+            }
+            append(stringValue.padEnd(maxElementWidth))
+        }
+    }
 }
 
 fun <C : List<MutableList<T>>, T> C.setAllAs(positions: Iterable<Position>, value: T) = apply {
