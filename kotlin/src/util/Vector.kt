@@ -19,6 +19,11 @@ operator fun Vector2<Int>.minus(other: Vector2<Int>): Vector2<Int> = Vector2(x -
 @JvmName("minusVector2Longs")
 operator fun Vector2<Long>.minus(other: Vector2<Long>): Vector2<Long> = Vector2(x - other.x, y - other.y)
 
+@JvmName("unaryMinusVector2Ints")
+operator fun Vector2<Int>.unaryMinus(): Vector2<Int> = Vector2(-x, -y)
+@JvmName("unaryMinusVector2Long")
+operator fun Vector2<Long>.unaryMinus(): Vector2<Long> = Vector2(-x, -y)
+
 @JvmName("timesVector2Int")
 operator fun Vector2<Int>.times(scalar: Int): Vector2<Int> = Vector2(x * scalar, y * scalar)
 @JvmName("timesVector2Long")

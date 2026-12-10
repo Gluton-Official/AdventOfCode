@@ -1,6 +1,7 @@
 package util
 
 import util.Direction.*
+import kotlin.collections.map
 import kotlin.math.absoluteValue
 
 enum class Direction(val symbol: Char) {
@@ -45,7 +46,7 @@ enum class Direction(val symbol: Char) {
         East -> North
     }
 
-    fun onAxisOf(other: Direction): Boolean = this == other || this == other.opposite
+    fun onAxisOf(other: Direction): Boolean = this == other || this == opposite()
 }
 
 data class Position(val row: Int, val column: Int) {
@@ -60,8 +61,25 @@ data class Position(val row: Int, val column: Int) {
         West -> copy(column = column - scale)
     }
 
-    /** von Neumann neighborhood */
+    /** von Neumann neighborhood (cardinal directions) */
     fun orthogonalNeighbors(): List<Position> = Direction.entries.map(::offset)
+    fun diagonalNeighbors(distance: Int = 1): List<Position> {
+        val directions = Direction.entries
+        val directionPairs = directions.zip(directions.rotated(1))
+        return directionPairs.map { [first, second] ->
+            offset(first, distance).offset(second, distance)
+        }
+    }
+    fun diagonalNeighbors(range: IntRange): List<Position> {
+        val directions = Direction.entries
+        val directionPairs = directions.zip(directions.rotated(1))
+        return directionPairs.flatMap { [first, second] ->
+            range.map { distance ->
+                this.offset(first, distance).offset(second, distance)
+            }
+        }
+    }
+    fun adjacentNeighbors(): List<Position> = orthogonalNeighbors() + diagonalNeighbors()
 
     operator fun plus(direction: Direction): Position = offset(direction)
 

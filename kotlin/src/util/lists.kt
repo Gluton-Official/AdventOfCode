@@ -193,6 +193,12 @@ fun <T, R> Iterable<T>.uniquePairsIndexed(transform: Pair<T, T>.(Position) -> R)
         }
     }
 
+fun <T> List<T>.rotated(amount: Int): List<T> {
+    val shift = amount.mod(size)
+    if (shift == 0) return this
+    return drop(shift) + take(shift)
+}
+
 fun <T> List<T>.permutations(size: Int): List<List<T>> {
     if (size < 0) error("Size cannot be negative: $size")
     when (size) {
