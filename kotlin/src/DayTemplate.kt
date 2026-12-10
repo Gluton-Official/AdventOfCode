@@ -23,7 +23,7 @@ object Day00 : AoCPuzzle() {
 
     object Part1 {
         @JvmStatic
-        fun main() {
+        fun main(args: Array<String>) {
             if (testPart1()) {
                 runPart1()
             }
@@ -32,7 +32,7 @@ object Day00 : AoCPuzzle() {
 
     object Part2 {
         @JvmStatic
-        fun main() {
+        fun main(args: Array<String>) {
             if (testPart2()) {
                 runPart2()
             }
