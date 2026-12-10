@@ -44,10 +44,10 @@ object Day12 : AoCPuzzle() {
     override fun part1(input: Input): Int {
         val plots = input.map { it.toMutableList() as MutableList<Char?> }
         var plotPrice = 0
-        plots.forEach2DIndexed { plant ->
+        plots.forEach2DIndexed { position, plant ->
             if (plant == null) return@forEach2DIndexed
-            val plotsToSearch = arrayDequeOf<Position>(this)
-            val regionPlots = mutableSetOf<Position>(this)
+            val plotsToSearch = arrayDequeOf(position)
+            val regionPlots = mutableSetOf(position)
             var perimeter = 0
             while (plotsToSearch.isNotEmpty()) {
                 val position = plotsToSearch.removeFirst()
@@ -117,10 +117,10 @@ object Day12 : AoCPuzzle() {
     override fun part2(input: Input): Int {
         val plots = input.map { it.toMutableList() as MutableList<Char?> }
         var plotPrice = 0
-        plots.forEach2DIndexed { plant ->
+        plots.forEach2DIndexed { position, plant ->
             if (plant == null) return@forEach2DIndexed
-            val plotsToSearch = arrayDequeOf<Position>(this)
-            val regionPlots = mutableSetOf<Position>(this)
+            val plotsToSearch = arrayDequeOf(position)
+            val regionPlots = mutableSetOf(position)
             while (plotsToSearch.isNotEmpty()) {
                 val position = plotsToSearch.removeFirst()
                 for (direction in Direction.entries) {

@@ -5,8 +5,10 @@ import util.Direction
 import util.Input
 import util.List2D
 import util.Position
+import util.column
 import util.forEach2DIndexed
 import util.get
+import util.row
 import util.set
 import java.nio.file.Files.move
 
@@ -97,7 +99,7 @@ object Day15 : AoCPuzzle() {
 
         fun boxCoordSum(): Int {
             var sum = 0
-            forEach2DIndexed { char ->
+            forEach2DIndexed { [row, column], char ->
                 if (char == 'O') {
                     sum += row * 100 + column
                 }
@@ -264,7 +266,7 @@ object Day15 : AoCPuzzle() {
 
         fun boxCoordSum(): Int {
             var sum = 0
-            forEach2DIndexed { char ->
+            forEach2DIndexed { [row, column], char ->
                 if (char == '[') {
                     sum += row * 100 + column
                 }

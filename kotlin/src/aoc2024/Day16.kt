@@ -51,8 +51,8 @@ object Day16 : AoCPuzzle() {
     private class Maze(map: List<MutableList<Char>>) : List<MutableList<Char>> by map {
         val startPosition = run {
             var startPosition: Position? = null
-            forEach2DIndexed { char ->
-                if (char == 'S') startPosition = this
+            forEach2DIndexed { position, char ->
+                if (char == 'S') startPosition = position
             }
             startPosition ?: error("No start found")
         }

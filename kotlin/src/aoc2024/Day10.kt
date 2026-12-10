@@ -35,8 +35,8 @@ object Day10 : AoCPuzzle() {
         val topographicMap = input.map { it.map(Char::digitToInt) }
 
         val trailHeads = mutableListOf<Position>()
-        topographicMap.forEach2DIndexed {
-            if (it == 0) trailHeads += this
+        topographicMap.forEach2DIndexed { position, it ->
+            if (it == 0) trailHeads += position
         }
         return trailHeads.sumOf {
             val trails = arrayDequeOf<Position>(it)
@@ -76,8 +76,8 @@ object Day10 : AoCPuzzle() {
         val topographicMap = input.map { it.map(Char::digitToInt) }
 
         val trailHeads = mutableListOf<Position>()
-        topographicMap.forEach2DIndexed {
-            if (it == 0) trailHeads += this
+        topographicMap.forEach2DIndexed { position, it ->
+            if (it == 0) trailHeads += position
         }
         return trailHeads.sumOf {
             val trails = arrayDequeOf<Position>(it)

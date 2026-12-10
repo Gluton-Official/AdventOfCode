@@ -59,9 +59,9 @@ fun Collection<CharSequence>.transposedStrings() = columnStrings()
 fun <T> Iterable2D<T>.forEach2D(action: (T) -> Unit) {
     forEach { row -> row.forEach(action) }
 }
-fun <T> Iterable2D<T>.forEach2DIndexed(action: Position.(T) -> Unit) {
+fun <T> Iterable2D<T>.forEach2DIndexed(action: (Position, T) -> Unit) {
     forEachIndexed { rowIndex, row ->
-        row.forEachIndexed { columnIndex, it -> Position(rowIndex, columnIndex).action(it) }
+        row.forEachIndexed { columnIndex, it -> action(Position(rowIndex, columnIndex), it) }
     }
 }
 
