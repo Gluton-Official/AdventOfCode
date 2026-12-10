@@ -1,5 +1,7 @@
 package util
 
+import kotlin.experimental.ExperimentalTypeInference
+
 typealias List2D<T> = List<List<T>>
 typealias Iterable2D<T> = Iterable<Iterable<T>>
 
@@ -101,36 +103,53 @@ fun <T, R> Iterable2D<T>.fold2D(initial: R, operation: (R, T) -> R): R =
     fold(initial) { accumulator, row ->
         row.fold(accumulator, operation)
     }
-fun <T, R> Iterable2D<T>.fold2DIndexed(initial: R, operation: Position.(R, T) -> R): R =
+fun <T, R> Iterable2D<T>.fold2DIndexed(initial: R, operation: (Position, R, T) -> R): R =
     foldIndexed(initial) { rowIndex, accumulator, row ->
         row.foldIndexed(accumulator) { columnIndex, accumulator, element ->
-            Position(rowIndex, columnIndex).operation(accumulator, element)
+            operation(Position(rowIndex, columnIndex), accumulator, element)
         }
     }
 
+fun Iterable2D<Int>.sum2D(): Int = fold2D(0, { acc, element -> acc + element })
+fun Iterable2D<Long>.sum2D(): Long = fold2D(0L, { acc, element -> acc + element })
+
+fun <T> Iterable2D<T>.sumOf2D(selector: (T) -> Int): Int = fold2D(0, { acc, element -> acc + selector(element) })
+fun <T> Iterable2D<T>.sumOf2D(selector: (T) -> Long): Long = fold2D(0L, { acc, element -> acc + selector(element) })
+
+@JvmName("sumOf2DIndexedInt")
+fun <T> Iterable2D<T>.sumOf2DIndexed(selector: (Position, T) -> Int): Int = fold2DIndexed(0) { position, acc, element ->
+    acc + selector(position, element)
+}
+@OptIn(ExperimentalTypeInference::class)
+@OverloadResolutionByLambdaReturnType
+@JvmName("sumOf2DIndexedLong")
+fun <T> Iterable2D<T>.sumOf2DIndexed(selector: (Position, T) -> Long): Long = fold2DIndexed(0L) { position, acc, element ->
+    acc + selector(position, element)
+}
+
 fun <T> Iterable2D<T>.count2D(): Int = sumOf { it.count() }
 fun <T> Iterable2D<T>.count2D(predicate: (T) -> Boolean): Int = sumOf { row -> row.count(predicate) }
-fun <T> Iterable2D<T>.count2DIndexed(predicate: Position.(T) -> Boolean): Int =
-    fold2DIndexed(0) { accumulator, element ->
-        if (predicate(element)) accumulator + 1 else accumulator
-    }
+fun <T> Iterable2D<T>.count2DIndexed(predicate: (Position, T) -> Boolean): Int = sumOf2DIndexed { position, element ->
+    if (predicate(position, element)) 1 else 0
+}
 
-fun <T : Comparable<T>> Iterable2D<T>.max2D(): T? = fold2DIndexed(null) { acc, element ->
+fun <T : Comparable<T>> Iterable2D<T>.max2D(): T? = fold2D(null) { acc, element ->
     if (acc == null || element > acc) element else acc
 }
-fun <T, R : Comparable<R>> Iterable2D<T>.maxBy2D(selector: (T) -> R): T? = fold2DIndexed<T, Pair<T, R>?>(null) { currentMax, element ->
+
+fun <T, R : Comparable<R>> Iterable2D<T>.maxBy2D(selector: (T) -> R): T? = fold2D<T, Pair<T, R>?>(null) { currentMax, element ->
     val selectedElement = element to selector(element)
     if (currentMax == null || selectedElement.second > currentMax.second) selectedElement else currentMax
 }?.first
-fun <T, R : Comparable<R>> Iterable2D<T>.maxOf2D(selector: (T) -> R): R? = fold2DIndexed(null) { currentMaxValue, element ->
+fun <T, R : Comparable<R>> Iterable2D<T>.maxOf2D(selector: (T) -> R): R? = fold2D(null) { currentMaxValue, element ->
     val value = selector(element)
     if (currentMaxValue == null || value > currentMaxValue) value else currentMaxValue
 }
 
 fun <T, R> Iterable2D<T>.map2D(transform: (T) -> R): List2D<R> = map { row -> row.map(transform) }
 fun <R> Iterable<CharSequence>.mapStrings2D(transform: (Char) -> R): List2D<R> = map { row -> row.map(transform) }
-fun <T, R> Iterable2D<T>.map2DIndexed(transform: Position.(T) -> R): List2D<R> = mapIndexed { rowIndex, row ->
-    row.mapIndexed { columnIndex, element -> Position(rowIndex, columnIndex).transform(element) }
+fun <T, R> Iterable2D<T>.map2DIndexed(transform: (Position, T) -> R): List2D<R> = mapIndexed { rowIndex, row ->
+    row.mapIndexed { columnIndex, element -> transform(Position(rowIndex, columnIndex), element) }
 }
 fun <R> Iterable<CharSequence>.mapStrings2DIndexed(transform: (Position, Char) -> R): List2D<R> =
     mapIndexed { rowIndex, row ->

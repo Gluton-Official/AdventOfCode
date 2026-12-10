@@ -5,7 +5,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
-import kotlin.collections.forEach
 import kotlin.collections.indexOfFirst
 import kotlin.collections.indexOfLast
 
@@ -103,6 +102,25 @@ fun <T : List<R>, R, C> T.consumeIndexedTo(destination: C, action: C.(Int, T, R)
 }
 
 fun <T> Iterable<T>.collectionSizeOrDefault(default: Int): Int = if (this is Collection<*>) size else default
+
+inline fun <K, V> Iterable<K>.associateWithNotNull(valueSelector: (K) -> V?): Map<K, V> {
+    val result = LinkedHashMap<K, V>(mapCapacity(collectionSizeOrDefault(10)).coerceAtLeast(16))
+    return associateWithNotNullTo(result, valueSelector)
+}
+inline fun <K, V, M : MutableMap<in K, in V>> Iterable<K>.associateWithNotNullTo(destination: M, valueSelector: (K) -> V?): M {
+    for (element in this) {
+        val value = valueSelector(element)
+        if (value != null) destination[element] = value
+    }
+    return destination
+}
+inline fun <T, K, V, M : MutableMap<in K, in V>> Iterable<T>.associateByNotNullTo(destination: M, keySelector: (T) -> K, valueTransform: (T) -> V?): M {
+    for (element in this) {
+        val value = valueTransform(element)
+        if (value != null) destination[keySelector(element)] = value
+    }
+    return destination
+}
 
 fun <T> Iterable<T>.zipOrDefault(other: Iterable<T>, default: T): List<Pair<T, T>> =
     zipOrDefault(other, default) { t1, t2 -> t1 to t2 }
